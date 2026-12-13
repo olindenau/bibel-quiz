@@ -1,3 +1,4 @@
+(function () {
 const QUESTIONS = [
 { q: "Gemiyi kim yaptı?", o: ["Nuh", "Musa", "İbrahim", "Davut"], d: 1, r: "Yaratılış 6:14" },
 { q: "Tanrı'nın yarattığı ilk insan kimdi?", o: ["Adem", "Kabil", "Şit", "Nuh"], d: 1, r: "Yaratılış 2:7" },
@@ -207,3 +208,4 @@ QUESTIONS.push(
 
 window.QUIZ_BY_LANG = window.QUIZ_BY_LANG || {};
 window.QUIZ_BY_LANG.tr = QUESTIONS;
+})();

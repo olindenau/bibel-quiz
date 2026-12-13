@@ -1,3 +1,4 @@
+(function () {
 const QUESTIONS = [
 { q: "Wer baute die Arche?", o: ["Noah", "Mose", "Abraham", "David"], d: 1, r: "1. Mose 6,14" },
 { q: "Wer war der erste Mensch, den Gott schuf?", o: ["Adam", "Kain", "Set", "Noah"], d: 1, r: "1. Mose 2,7" },
@@ -207,3 +208,4 @@ QUESTIONS.push(
 
 window.QUIZ_BY_LANG = window.QUIZ_BY_LANG || {};
 window.QUIZ_BY_LANG.de = QUESTIONS;
+})();

@@ -1,3 +1,4 @@
+(function () {
 const QUESTIONS = [
 { q: "¿Quién construyó el arca?", o: ["Noé", "Moisés", "Abraham", "David"], d: 1, r: "Génesis 6:14" },
 { q: "¿Quién fue el primer hombre que Dios creó?", o: ["Adán", "Caín", "Set", "Noé"], d: 1, r: "Génesis 2:7" },
@@ -207,3 +208,4 @@ QUESTIONS.push(
 
 window.QUIZ_BY_LANG = window.QUIZ_BY_LANG || {};
 window.QUIZ_BY_LANG.es = QUESTIONS;
+})();

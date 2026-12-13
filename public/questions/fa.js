@@ -1,3 +1,4 @@
+(function () {
 const QUESTIONS = [
 { q: "چه کسی کشتی نوح را ساخت؟", o: ["نوح", "موسی", "ابراهیم", "داوود"], d: 1, r: "پیدایش 6:14" },
 { q: "اولین انسانی که خدا آفرید چه کسی بود؟", o: ["آدم", "قابیل", "شیث", "نوح"], d: 1, r: "پیدایش 2:7" },
@@ -207,3 +208,4 @@ QUESTIONS.push(
 
 window.QUIZ_BY_LANG = window.QUIZ_BY_LANG || {};
 window.QUIZ_BY_LANG.fa = QUESTIONS;
+})();

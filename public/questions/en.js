@@ -1,3 +1,4 @@
+(function () {
 const QUESTIONS = [
 { q: "Who built the ark?", o: ["Noah", "Moses", "Abraham", "David"], d: 1, r: "Genesis 6:14" },
 { q: "Who was the first human God created?", o: ["Adam", "Cain", "Seth", "Noah"], d: 1, r: "Genesis 2:7" },
@@ -207,3 +208,4 @@ QUESTIONS.push(
 
 window.QUIZ_BY_LANG = window.QUIZ_BY_LANG || {};
 window.QUIZ_BY_LANG.en = QUESTIONS;
+})();
