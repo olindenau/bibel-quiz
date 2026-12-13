@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bibel-Quiz – Wer wird Millionär?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg1: #0b1f3a;
+    --bg2: #04122b;
+    --gold: #f5d76e;
+    --blue-btn: #12305c;
+    --blue-btn2: #0a1f3d;
+    --ink: #eef2f7;
+    --orange: #e67e22;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, var(--bg1), var(--bg2));
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 12px 40px;
+  }
+  html[lang="fa"] body, html[dir="rtl"] body { font-family: "Vazirmatn", "Segoe UI", system-ui, sans-serif; }
+  html[dir="rtl"] .ans .letter { transform: rotate(-45deg); }
+  html[dir="rtl"] .ans .letter span { transform: rotate(45deg); }
+  h1 { font-size: 1.5rem; text-align: center; margin: 0 0 4px; color: var(--gold); text-shadow: 0 2px 8px rgba(245,215,110,0.25); }
+  .subtitle { text-align: center; color: #9fb2cc; font-size: 0.9rem; margin: 0 0 18px; }
+
+  #startScreen { max-width: 560px; text-align: center; }
+  .lang-picker { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .lang-picker .label { width: 100%; color: #9fb2cc; font-size: 0.82rem; margin-bottom: 2px; }
+  .lang-picker button {
+    background: rgba(255,255,255,0.07); color: var(--ink); border: 1.5px solid #3a5a8a;
+    border-radius: 999px; padding: 7px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  .lang-picker button.active { background: var(--gold); color: #1a1205; border-color: var(--gold); }
+  .rules-box {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(245,215,110,0.3);
+    border-radius: 16px; padding: 18px 22px; text-align: start; line-height: 1.7; font-size: 0.93rem;
+  }
+  .rules-box b { color: var(--gold); }
+  .btn-main {
+    margin-top: 20px; background: linear-gradient(180deg, #f7dc7a, #d4a017);
+    color: #1a1205; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.03em;
+    padding: 14px 42px; border-radius: 999px; border: none; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(212,160,23,0.4);
+  }
+  .btn-main:active { transform: scale(0.97); }
+  .btn-sec {
+    margin-top: 10px; background: transparent; color: #9fb2cc; border: 1.5px solid #3a5a8a;
+    padding: 8px 20px; border-radius: 999px; font-size: 0.85rem;
+  }
+  #highscoreLine { margin-top: 14px; color: #9fb2cc; font-size: 0.88rem; }
+  #highscoreLine b { color: var(--gold); }
+
+  #gameScreen { width: 100%; max-width: 960px; }
+  .game-wrap { display: flex; gap: 18px; align-items: flex-start; }
+  .main-col { flex: 1; min-width: 0; }
+  .qhead {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    font-size: 0.88rem; color: #9fb2cc; margin-bottom: 10px;
+  }
+  .qhead b { color: var(--gold); }
+  .qbox {
+    background: linear-gradient(180deg, #14315e, #0a1f3d);
+    border: 1px solid rgba(245,215,110,0.35);
+    border-radius: 14px; padding: 20px 22px; text-align: center;
+    font-size: 1.15rem; font-weight: 700; line-height: 1.5;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    min-height: 84px; display: flex; align-items: center; justify-content: center;
+  }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .ans {
+    display: flex; align-items: center; gap: 12px; text-align: start;
+    background: linear-gradient(180deg, var(--blue-btn), var(--blue-btn2));
+    border: 1px solid rgba(245,215,110,0.3); border-radius: 12px;
+    padding: 13px 14px; cursor: pointer; color: var(--ink);
+    font-size: 0.95rem; font-weight: 600; line-height: 1.35; min-height: 62px;
+    transition: box-shadow 0.15s ease;
+  }
+  .ans:hover:not(:disabled) { box-shadow: 0 0 0 2px rgba(245,215,110,0.55); }
+  .ans:disabled { cursor: default; }
+  .ans .letter {
+    flex: 0 0 auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    background: var(--gold); color: #1a1205; font-weight: 800; font-size: 0.9rem;
+    transform: rotate(45deg); border-radius: 5px;
+  }
+  .ans .letter span { transform: rotate(-45deg); }
+  .ans.correct { background: linear-gradient(180deg, #14532d, #166534); border-color: #22c55e; }
+  .ans.wrong { background: linear-gradient(180deg, #7f1d1d, #991b1b); border-color: #ef4444; }
+  .ans.dimmed { opacity: 0.25; text-decoration: line-through; }
+
+  .refline {
+    margin-top: 12px; text-align: center; color: var(--gold); font-size: 0.95rem;
+    min-height: 1.4em; font-weight: 600;
+  }
+  .jokers { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+  .joker {
+    background: rgba(255,255,255,0.07); color: var(--ink); border: 1.5px solid rgba(245,215,110,0.4);
+    border-radius: 999px; padding: 9px 18px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+  }
+  .joker:hover:not(:disabled) { box-shadow: 0 0 0 2px rgba(245,215,110,0.5); }
+  .joker:disabled { opacity: 0.35; cursor: default; text-decoration: line-through; }
+  .joker.pause { color: var(--gold); border-color: rgba(245,215,110,0.6); }
+  .pausrow { display: flex; gap: 10px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+  .audience { display: flex; gap: 16px; align-items: flex-end; justify-content: center; margin-top: 14px; height: 110px; }
+  .ab-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .ab-bar { width: 34px; background: linear-gradient(180deg, #4f8ef7, #1e3a5f); border-radius: 5px 5px 0 0; min-height: 4px; }
+  .ab-label { font-size: 0.8rem; font-weight: 700; color: var(--gold); }
+  .bibelhint {
+    margin-top: 12px; text-align: center; color: #ffd98a; font-size: 0.92rem; font-style: italic;
+    background: rgba(245,215,110,0.08); border: 1px dashed rgba(245,215,110,0.4);
+    border-radius: 10px; padding: 8px 14px;
+  }
+  .quit-wrap { text-align: center; margin-top: 14px; }
+  .btn-quit { background: transparent; color: #9fb2cc; border: 1.5px solid #3a5a8a; border-radius: 999px; padding: 8px 22px; font-size: 0.85rem; }
+
+  .ladder-col { flex: 0 0 220px; }
+  #ladder { list-style: none; margin: 0; padding: 0; counter-reset: lvl; }
+  #ladder li {
+    counter-increment: lvl;
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 10px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+    color: #8ba3c4; margin-bottom: 3px;
+  }
+  #ladder li::before { content: counter(lvl); width: 22px; text-align: right; color: #5b7391; font-size: 0.8rem; }
+  #ladder li .val { margin-left: auto; font-variant-numeric: tabular-nums; }
+  #ladder li.safety { color: var(--orange); }
+  #ladder li.current { background: rgba(245,215,110,0.15); color: var(--gold); }
+  #ladder li.done { color: #4d6584; text-decoration: line-through; }
+
+  #resultScreen {
+    position: fixed; inset: 0; background: rgba(2, 8, 20, 0.88);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  #resultScreen.show { display: flex; }
+  .result-box {
+    background: linear-gradient(180deg, #14315e, #0a1f3d);
+    border: 1px solid rgba(245,215,110,0.5); border-radius: 20px;
+    padding: 34px 30px; text-align: center; max-width: 440px; width: 100%;
+  }
+  .result-box h2 { margin: 0 0 10px; color: var(--gold); font-size: 1.5rem; }
+  .result-box p { color: #c6d4e8; line-height: 1.6; margin: 6px 0 20px; }
+  .result-box .big { font-size: 2rem; font-weight: 800; color: var(--gold); }
+
+  .confetti { position: fixed; top: -20px; z-index: 60; pointer-events: none; font-size: 18px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }
+
+  @media (max-width: 760px) {
+    .game-wrap { flex-direction: column-reverse; }
+    .ladder-col { flex: none; width: 100%; }
+    #ladder { display: flex; flex-wrap: wrap; gap: 2px; }
+    #ladder li { margin-bottom: 0; padding: 3px 8px; font-size: 0.75rem; }
+    .answers { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<h1 id="titleEl">…</h1>
+<p class="subtitle" id="subtitleEl">…</p>
+
+<div id="startScreen">
+  <div class="lang-picker" id="langPicker">
+    <span class="label" id="langLabel"></span>
+  </div>
+  <div class="rules-box" id="rulesBox"></div>
+  <div id="highscoreLine"></div>
+  <button class="btn-main" id="startBtn"></button>
+</div>
+
+<div id="gameScreen" style="display:none">
+  <div class="game-wrap">
+    <div class="main-col">
+      <div class="qhead">
+        <span id="qNumWrap"></span>
+        <span><span id="currentLabel"></span> <b id="qVal"></b> <span id="pointsWord"></span></span>
+        <span><span id="safeLabel"></span> <b id="qSafe"></b> <span id="pointsWord2"></span></span>
+      </div>
+      <div class="qbox" id="qBox">…</div>
+      <div class="answers" id="answers"></div>
+      <div class="refline" id="refLine"></div>
+      <div class="pausrow" id="pauseRow" style="display:none">
+        <button class="joker pause" id="pauseBtn"></button>
+        <button class="joker" id="resumeBtn" style="display:none"></button>
+      </div>
+      <div class="jokers">
+        <button class="joker" id="j50"></button>
+        <button class="joker" id="jAud"></button>
+        <button class="joker" id="jBib"></button>
+      </div>
+      <div class="audience" id="audience" style="display:none"></div>
+      <div class="bibelhint" id="bibelHint" style="display:none"></div>
+      <div class="quit-wrap">
+        <button class="btn-quit" id="quitBtn"></button>
+      </div>
+    </div>
+    <div class="ladder-col"><ol id="ladder"></ol></div>
+  </div>
+</div>
+
+<div id="resultScreen">
+  <div class="result-box">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <div class="big" id="resScore"></div>
+    <p id="resBest" style="font-size:0.85rem"></p>
+    <button class="btn-main" id="againBtn"></button>
+    <button class="btn-sec" id="toStartBtn"></button>
+  </div>
+</div>
+
+<script src="questions/de.js"></script>
+<script src="questions/en.js"></script>
+<script src="questions/es.js"></script>
+<script src="questions/tr.js"></script>
+<script src="questions/fa.js"></script>
+<script src="i18n.js"></script>
+<script>
+// ---------- Sprachwahl ----------
+const LANGS = [
+  { code: "de", label: "🇩🇪 Deutsch" },
+  { code: "en", label: "🇬🇧 English" },
+  { code: "es", label: "🇪🇸 Español" },
+  { code: "tr", label: "🇹🇷 Türkçe" },
+  { code: "fa", label: "🇮🇷 فارسی" }
+];
+let lang = "de";
+try {
+  const urlLang = new URLSearchParams(location.search).get("lang");
+  const saved = localStorage.getItem("wwm_lang");
+  const browser = (navigator.language || "de").slice(0, 2);
+  lang = urlLang || saved || (LANGS.some(l => l.code === browser) ? browser : "de");
+  if (!LANGS.some(l => l.code === lang)) lang = "de";
+} catch (e) { /* ignore */ }
+
+window.APP_LANG = lang;
+let QUESTIONS = (window.QUIZ_BY_LANG && window.QUIZ_BY_LANG[lang]) || window.QUIZ_BY_LANG.de;
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  document.title = window.I18N[lang].title.replace("👑 ", "") + " · Bibel-Quiz";
+  $("titleEl").textContent = t("title");
+  $("subtitleEl").textContent = t("subtitle");
+  $("langLabel").textContent = t("chooseLang");
+  $("rulesBox").innerHTML = t("rulesHTML");
+  $("startBtn").textContent = t("start");
+  $("qNumWrap").innerHTML = t("qOf", [level + 1]);
+  $("currentLabel").textContent = t("current");
+  $("safeLabel").textContent = t("safe");
+  $("pointsWord").textContent = t("points");
+  $("pointsWord2").textContent = t("points");
+  $("pauseBtn").textContent = t("pauseBtn");
+  $("resumeBtn").textContent = t("resumeBtn");
+  $("j50").textContent = t("j50");
+  $("jAud").textContent = t("jAud");
+  $("jBib").textContent = t("jBib");
+  $("quitBtn").textContent = t("quit");
+  $("againBtn").textContent = t("again");
+  $("toStartBtn").textContent = t("toStart");
+  renderLangPicker();
+  showHighscore();
+}
+
+// ---------- Spiellogik ----------
+const LADDER = [100, 200, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 750000, 1000000];
+const SAFETY = { 4: 2000, 9: 64000 };
+const LETTERS = ["A", "B", "C", "D"];
+
+let level = 0;
+let secured = 0;
+let usedIds = new Set();
+let jokers = { fifty: true, aud: true, bib: true };
+let curQ = null;
+let curOpts = [];
+let curCorrect = 0;
+let locked = false;
+let advanceTimer = null;
+let lastCorrect = false;
+
+const $ = (id) => document.getElementById(id);
+const startScreen = $("startScreen");
+const gameScreen = $("gameScreen");
+const resultScreen = $("resultScreen");
+
+function fmt(n) { return n.toLocaleString("de-DE"); }
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickQuestion() {
+  const diff = level < 5 ? 1 : level < 10 ? 2 : 3;
+  let pool = QUESTIONS.filter((q, i) => q.d === diff && !usedIds.has(i));
+  if (!pool.length) pool = QUESTIONS.filter((q, i) => !usedIds.has(i));
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  const id = QUESTIONS.indexOf(q);
+  usedIds.add(id);
+  curQ = q;
+  curOpts = q.o.map((text, i) => ({ text, correct: i === 0 }));
+  curOpts = shuffleArray(curOpts);
+  curCorrect = curOpts.findIndex((o) => o.correct);
+}
+
+function renderLangPicker() {
+  const box = $("langPicker");
+  box.querySelectorAll("button[data-lang]").forEach((b) => b.remove());
+  LANGS.forEach((l) => {
+    const b = document.createElement("button");
+    b.dataset.lang = l.code;
+    b.textContent = l.label;
+    b.className = l.code === lang ? "active" : "";
+    b.onclick = () => { lang = l.code; window.APP_LANG = lang; QUESTIONS = window.QUIZ_BY_LANG[lang]; try { localStorage.setItem("wwm_lang", lang); } catch (e) {} applyLanguage(); };
+    box.appendChild(b);
+  });
+}
+
+function renderLadder() {
+  const ol = $("ladder");
+  ol.innerHTML = "";
+  for (let i = LADDER.length - 1; i >= 0; i--) {
+    const li = document.createElement("li");
+    if (SAFETY[i] !== undefined) li.classList.add("safety");
+    if (i === level) li.classList.add("current");
+    else if (i < level) li.classList.add("done");
+    li.innerHTML = '<span class="val">' + fmt(LADDER[i]) + "</span>";
+    ol.appendChild(li);
+  }
+}
+
+function renderAudience(percs) {
+  const box = $("audience");
+  box.innerHTML = "";
+  percs.forEach((p, i) => {
+    const col = document.createElement("div");
+    col.className = "ab-col";
+    const bar = document.createElement("div");
+    bar.className = "ab-bar";
+    bar.style.height = Math.max(4, p * 0.95) + "px";
+    const label = document.createElement("div");
+    label.className = "ab-label";
+    label.textContent = LETTERS[i] + " " + p + "%";
+    col.appendChild(bar);
+    col.appendChild(label);
+    box.appendChild(col);
+  });
+  box.style.display = "flex";
+}
+
+function showQuestion() {
+  if (advanceTimer) { clearTimeout(advanceTimer); advanceTimer = null; }
+  $("pauseRow").style.display = "none";
+  pickQuestion();
+  locked = false;
+  $("qNumWrap").innerHTML = t("qOf", [level + 1]);
+  $("qVal").textContent = fmt(LADDER[level]);
+  $("qSafe").textContent = fmt(secured);
+  $("qBox").textContent = curQ.q;
+  $("refLine").textContent = "";
+  $("audience").style.display = "none";
+  $("bibelHint").style.display = "none";
+  renderLadder();
+  const box = $("answers");
+  box.innerHTML = "";
+  curOpts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.innerHTML = '<span class="letter"><span>' + LETTERS[i] + "</span></span><span>" + opt.text + "</span>";
+    b.onclick = () => answer(i);
+    box.appendChild(b);
+  });
+}
+
+function answer(i) {
+  if (locked) return;
+  locked = true;
+  const btns = $("answers").querySelectorAll(".ans");
+  btns.forEach((b) => (b.disabled = true));
+  lastCorrect = i === curCorrect;
+  const correct = lastCorrect;
+  setTimeout(() => {
+    btns[i].classList.add(correct ? "correct" : "wrong");
+    if (!correct) btns[curCorrect].classList.add("correct");
+    $("refLine").textContent = t("refPrefix") + " " + curQ.r;
+    $("pauseRow").style.display = "flex";
+    scheduleAdvance(2400);
+  }, 700);
+}
+
+function scheduleAdvance(delay) {
+  clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(() => {
+    advanceTimer = null;
+    doAdvance();
+  }, delay);
+}
+
+function pauseAdvance() {
+  if (advanceTimer === null) return;
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
+  $("pauseBtn").style.display = "none";
+  $("resumeBtn").style.display = "";
+  $("refLine").textContent = t("refPrefix") + " " + curQ.r + "  " + t("pausedSuffix");
+}
+
+function resumeAdvance() {
+  if (advanceTimer !== null) return;
+  $("pauseBtn").style.display = "";
+  $("resumeBtn").style.display = "none";
+  doAdvance();
+}
+
+function doAdvance() {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
+  if (lastCorrect) {
+    if (level === LADDER.length - 1) endGame("win");
+    else {
+      level++;
+      secured = LADDER[level - 1];
+      showQuestion();
+    }
+  } else {
+    endGame("lose");
+  }
+}
+
+function endGame(kind, quit) {
+  const score = kind === "win" ? LADDER[LADDER.length - 1] : secured;
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem("wwm_ot_best") || 0);
+    if (score > best) { best = score; localStorage.setItem("wwm_ot_best", String(best)); }
+  } catch (e) { /* ignore */ }
+
+  if (kind === "win") {
+    $("resTitle").textContent = t("winTitle");
+    $("resText").textContent = t("winText");
+    confettiBurst(80);
+  } else if (quit) {
+    $("resTitle").textContent = t("quitTitle");
+    $("resText").textContent = t("quitText");
+  } else {
+    $("resTitle").textContent = t("loseTitle");
+    $("resText").textContent = t("loseText");
+  }
+  $("resScore").textContent = fmt(score) + " " + t("points");
+  $("resBest").textContent = t("best", [fmt(best)]);
+  resultScreen.classList.add("show");
+}
+
+function confettiBurst(n) {
+  const emojis = ["🎉", "✨", "⭐", "👑", "💛", "📖"];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.animationDuration = 1.8 + Math.random() * 1.6 + "s";
+    c.style.animationDelay = Math.random() * 0.5 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4200);
+  }
+}
+
+function useFifty() {
+  if (!jokers.fifty || locked) return;
+  jokers.fifty = false;
+  $("j50").disabled = true;
+  const wrong = curOpts.map((o, i) => ({ o, i })).filter((x) => !x.o.correct);
+  shuffleArray(wrong).slice(0, 2).forEach((x) => {
+    const btns = $("answers").querySelectorAll(".ans");
+    btns[x.i].classList.add("dimmed");
+    btns[x.i].disabled = true;
+  });
+}
+
+function useAudience() {
+  if (!jokers.aud || locked) return;
+  jokers.aud = false;
+  $("jAud").disabled = true;
+  const main = 60 + Math.floor(Math.random() * 33);
+  let rest = 100 - main;
+  const others = [0, 1, 2, 3].filter((i) => i !== curCorrect);
+  const percs = [0, 0, 0, 0];
+  percs[curCorrect] = main;
+  others.forEach((idx, k) => {
+    if (k === others.length - 1) percs[idx] = rest;
+    else {
+      const take = Math.floor(rest * (0.2 + Math.random() * 0.5));
+      percs[idx] = take;
+      rest -= take;
+    }
+  });
+  renderAudience(percs);
+}
+
+function useBible() {
+  if (!jokers.bib || locked) return;
+  jokers.bib = false;
+  $("jBib").disabled = true;
+  $("bibelHint").textContent = t("bibTip", [curQ.r]).replace("{ref}", curQ.r);
+  $("bibelHint").style.display = "block";
+}
+
+function startGame() {
+  level = 0;
+  secured = 0;
+  usedIds = new Set();
+  jokers = { fifty: true, aud: true, bib: true };
+  $("j50").disabled = false;
+  $("jAud").disabled = false;
+  $("jBib").disabled = false;
+  startScreen.style.display = "none";
+  resultScreen.classList.remove("show");
+  gameScreen.style.display = "block";
+  showQuestion();
+}
+
+function showHighscore() {
+  let best = 0;
+  try { best = Number(localStorage.getItem("wwm_ot_best") || 0); } catch (e) { /* ignore */ }
+  $("highscoreLine").innerHTML = best > 0 ? t("highscore", [fmt(best)]) : t("highscoreNone");
+}
+
+$("startBtn").onclick = startGame;
+$("againBtn").onclick = startGame;
+$("toStartBtn").onclick = () => {
+  resultScreen.classList.remove("show");
+  gameScreen.style.display = "none";
+  startScreen.style.display = "block";
+  applyLanguage();
+};
+$("quitBtn").onclick = () => {
+  if (locked) return;
+  secured = level > 0 ? LADDER[level - 1] : 0;
+  endGame("quit", true);
+};
+$("j50").onclick = useFifty;
+$("jAud").onclick = useAudience;
+$("jBib").onclick = useBible;
+$("pauseBtn").onclick = pauseAdvance;
+$("resumeBtn").onclick = resumeAdvance;
+
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && gameScreen.style.display === "block") {
+    const row = $("pauseRow");
+    if (row.style.display !== "none") {
+      e.preventDefault();
+      if (advanceTimer !== null) pauseAdvance();
+      else resumeAdvance();
+    }
+  }
+  const k = e.key.toUpperCase();
+  const idx = LETTERS.indexOf(k);
+  if (idx !== -1 && gameScreen.style.display === "block") {
+    const btns = $("answers").querySelectorAll(".ans");
+    if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+  }
+});
+
+(function init() {
+  if (!window.QUIZ_BY_LANG) window.QUIZ_BY_LANG = {};
+  if (!window.QUIZ_BY_LANG[lang]) lang = Object.keys(window.QUIZ_BY_LANG)[0] || "de";
+  window.APP_LANG = lang;
+  QUESTIONS = window.QUIZ_BY_LANG[lang];
+  applyLanguage();
+})();
+</script>
+</body>
+</html>

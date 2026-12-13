@@ -1,0 +1,63 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - staging
+      - main
+
+# Verhindert überlappende Deploys auf denselben Branch
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: Staging deployen
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Reine statische Seite – kein Build nötig, Node nur für Wrangler + Prüfung
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fragen-Dateien prüfen (5 Sprachen × 200 Fragen)
+        run: |
+          node -e "
+          global.window = {};
+          const fs = require('fs');
+          let total = 0;
+          for (const l of ['de','en','es','tr','fa']) {
+            const f = 'public/questions/' + l + '.js';
+            if (!fs.existsSync(f)) { console.error('FEHLT: ' + f); process.exit(1); }
+            eval(fs.readFileSync(f, 'utf8'));
+            const q = window.QUIZ_BY_LANG[l];
+            if (!q || q.length !== 200) { console.error('FEHLER: ' + l + ' hat ' + (q ? q.length : 0) + ' Fragen (erwartet 200)'); process.exit(1); }
+            q.forEach((it, i) => {
+              if (!it.q || !it.r || !Array.isArray(it.o) || it.o.length !== 4 || it.o.some(o => !o)) { console.error('FEHLER: ' + l + ' Frage ' + (i+1)); process.exit(1); }
+            });
+            total++;
+          }
+          console.log('OK: ' + total + ' Sprachen mit je 200 gültigen Fragen.');
+          "
+      - name: Wrangler deploy (staging)
+        run: npx wrangler deploy --env staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  production:
+    name: Production deployen (nach Freigabe)
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      # Reine statische Seite – kein Build nötig, Node nur für Wrangler
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wrangler deploy (production)
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

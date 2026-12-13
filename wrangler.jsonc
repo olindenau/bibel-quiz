@@ -1,0 +1,16 @@
+// Cloudflare-Konfiguration: statische Seite als Assets-only Worker.
+// Deploy: `npx wrangler deploy` (lokal oder über GitHub Actions).
+// Production = Haupt-Worker; Staging = separates Environment mit eigenem Worker.
+{
+  "name": "bibel-quiz",
+  "account_id": "ef677b5bd2d69336d4c993233367c9e1",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./public"
+  },
+  "env": {
+    "staging": {
+      "name": "bibel-quiz-staging"
+    }
+  }
+}
