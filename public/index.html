@@ -169,6 +169,9 @@
   <div class="lang-picker" id="langPicker">
     <span class="label" id="langLabel"></span>
   </div>
+  <div class="lang-picker" id="testamentPicker">
+    <span class="label" id="testamentLabel"></span>
+  </div>
   <div class="rules-box" id="rulesBox"></div>
   <div id="highscoreLine"></div>
   <button class="btn-main" id="startBtn"></button>
@@ -220,6 +223,11 @@
 <script src="questions/es.js"></script>
 <script src="questions/tr.js"></script>
 <script src="questions/fa.js"></script>
+<script src="questions/nt-de.js"></script>
+<script src="questions/nt-en.js"></script>
+<script src="questions/nt-es.js"></script>
+<script src="questions/nt-tr.js"></script>
+<script src="questions/nt-fa.js"></script>
 <script src="i18n.js"></script>
 <script>
 // ---------- Sprachwahl ----------
@@ -240,7 +248,24 @@ try {
 } catch (e) { /* ignore */ }
 
 window.APP_LANG = lang;
-let QUESTIONS = (window.QUIZ_BY_LANG && window.QUIZ_BY_LANG[lang]) || window.QUIZ_BY_LANG.de;
+
+// ---------- Testament-Wahl (AT / NT / beide) ----------
+let testament = "both";
+try {
+  const savedT = localStorage.getItem("wwm_testament");
+  if (savedT === "ot" || savedT === "nt" || savedT === "both") testament = savedT;
+} catch (e) { /* ignore */ }
+
+let QUESTIONS = [];
+function buildPool() {
+  const ot = (window.QUIZ_BY_LANG && window.QUIZ_BY_LANG[lang]) || [];
+  const nt = (window.QUIZ_NT_BY_LANG && window.QUIZ_NT_BY_LANG[lang]) || [];
+  if (testament === "ot") QUESTIONS = ot;
+  else if (testament === "nt") QUESTIONS = nt.length ? nt : ot;
+  else QUESTIONS = ot.concat(nt);
+  if (!QUESTIONS.length) QUESTIONS = (window.QUIZ_BY_LANG && window.QUIZ_BY_LANG.de) || [];
+}
+buildPool();
 
 function applyLanguage() {
   document.documentElement.lang = lang;
@@ -249,6 +274,7 @@ function applyLanguage() {
   $("titleEl").textContent = t("title");
   $("subtitleEl").textContent = t("subtitle");
   $("langLabel").textContent = t("chooseLang");
+  $("testamentLabel").textContent = t("chooseTestament");
   $("rulesBox").innerHTML = t("rulesHTML");
   $("startBtn").textContent = t("start");
   $("qNumWrap").innerHTML = t("qOf", [level + 1]);
@@ -265,6 +291,7 @@ function applyLanguage() {
   $("againBtn").textContent = t("again");
   $("toStartBtn").textContent = t("toStart");
   renderLangPicker();
+  renderTestamentPicker();
   showHighscore();
 }
 
@@ -321,7 +348,27 @@ function renderLangPicker() {
     b.dataset.lang = l.code;
     b.textContent = l.label;
     b.className = l.code === lang ? "active" : "";
-    b.onclick = () => { lang = l.code; window.APP_LANG = lang; QUESTIONS = window.QUIZ_BY_LANG[lang]; try { localStorage.setItem("wwm_lang", lang); } catch (e) {} applyLanguage(); };
+    b.onclick = () => { lang = l.code; window.APP_LANG = lang; try { localStorage.setItem("wwm_lang", lang); } catch (e) {} buildPool(); applyLanguage(); };
+    box.appendChild(b);
+  });
+}
+
+function renderTestamentPicker() {
+  const box = $("testamentPicker");
+  box.querySelectorAll("button[data-testament]").forEach((b) => b.remove());
+  const ntAvailable = !!(window.QUIZ_NT_BY_LANG && window.QUIZ_NT_BY_LANG[lang] && window.QUIZ_NT_BY_LANG[lang].length);
+  [["ot", "testamentOt"], ["nt", "testamentNt"], ["both", "testamentBoth"]].forEach(([code, key]) => {
+    if (code !== "ot" && !ntAvailable) return;
+    const b = document.createElement("button");
+    b.dataset.testament = code;
+    b.textContent = t(key);
+    b.className = code === testament ? "active" : "";
+    b.onclick = () => {
+      testament = code;
+      try { localStorage.setItem("wwm_testament", code); } catch (e) {}
+      buildPool();
+      renderTestamentPicker();
+    };
     box.appendChild(b);
   });
 }
@@ -516,6 +563,7 @@ function useBible() {
 }
 
 function startGame() {
+  buildPool();
   level = 0;
   secured = 0;
   usedIds = new Set();
@@ -575,7 +623,7 @@ document.addEventListener("keydown", (e) => {
   if (!window.QUIZ_BY_LANG) window.QUIZ_BY_LANG = {};
   if (!window.QUIZ_BY_LANG[lang]) lang = Object.keys(window.QUIZ_BY_LANG)[0] || "de";
   window.APP_LANG = lang;
-  QUESTIONS = window.QUIZ_BY_LANG[lang];
+  buildPool();
   applyLanguage();
 })();
 </script>
